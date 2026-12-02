@@ -1,0 +1,92 @@
+text = """
+بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ
+الرَّحْمَٰنِ الرَّحِيمِ
+مَالِكِ يَوْمِ الدِّينِ
+إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ
+اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ
+صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ
+غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ
+"""
+
+# حذف حرکات
+harakat = [
+    "َ", "ِ", "ُ", "ّ",
+    "ْ", "ً", "ٍ", "ٌ", "ٰ"
+]
+
+clean_text = ""
+
+for char in text:
+    if char not in harakat:
+        clean_text += char
+
+# یکسان سازی شکل های الف
+clean_text = clean_text.replace("أ", "ا")
+clean_text = clean_text.replace("إ", "ا")
+clean_text = clean_text.replace("آ", "ا")
+clean_text = clean_text.replace("ٱ", "ا")
+
+# شمارش حروف
+letter_count = {}
+
+for char in clean_text:
+
+    if char.isalpha():
+
+        if char in letter_count:
+            letter_count[char] += 1
+
+        else:
+            letter_count[char] = 1
+
+
+from openpyxl import Workbook
+
+# ساخت فایل اکسل
+workbook = Workbook()
+
+# انتخاب صفحه فعال
+sheet = workbook.active
+
+# نام صفحه
+sheet.title = "شمارش حروف حمد"
+
+# عنوان ستون‌ها
+sheet["A1"] = "حرف"
+sheet["B1"] = "تعداد تکرار"
+sheet["C1"] = "درصد فراوانی"
+
+# محاسبه مجموع حروف
+total = sum(letter_count.values())
+
+# شروع از ردیف دوم
+row = 2
+
+# نوشتن اطلاعات در اکسل
+for letter in sorted(letter_count):
+
+    count = letter_count[letter]
+
+    percentage = (count / total) * 100
+
+    sheet.cell(row=row, column=1, value=letter)
+    sheet.cell(row=row, column=2, value=count)
+    sheet.cell(row=row, column=3, value=percentage)
+
+    row += 1
+
+# ثبت مجموع
+sheet.cell(row=row, column=1, value="مجموع")
+sheet.cell(row=row, column=2, value=total)
+sheet.cell(row=row, column=3, value=100)
+
+# ذخیره فایل
+workbook.save("Fatiha_Statistics.xlsx")
+
+print("فایل آماری ساخته شد.")
+
+# نمایش نتایج
+for letter in sorted(letter_count):
+    print(letter, letter_count[letter])
+    
