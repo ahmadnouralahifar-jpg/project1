@@ -9,6 +9,16 @@ text= """
 غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ
 """
 
+
+arabic_alphabet = [
+    "ا", "ب", "ت", "ث", "ج", "ح", "خ",
+    "د", "ذ", "ر", "ز", "س", "ش", "ص",
+    "ض", "ط", "ظ", "ع", "غ", "ف", "ق",
+    "ك", "ل", "م", "ن", "ه", "و", "ي"
+]
+
+
+# حذف حرکات
 harakat = [
     "َ", "ِ", "ُ", "ّ",
     "ْ", "ً", "ٍ", "ٌ", "ٰ"
@@ -20,21 +30,69 @@ for char in text:
     if char not in harakat:
         clean_text += char
 
-print(clean_text)
-
+# یکسان سازی شکل های الف
 clean_text = clean_text.replace("أ", "ا")
 clean_text = clean_text.replace("إ", "ا")
 clean_text = clean_text.replace("آ", "ا")
 clean_text = clean_text.replace("ٱ", "ا")
 
-letter_count = {}
-for char in clean_text :
-    if char.isalpha :
-        if char in letter_count :
-            letter_count[char] +=1
 
-        else :
-            letter_count[char] =1 
+# شمارش حروف
+letter_count={}
+for letter in arabic_alphabet :
+    letter_count[letter] = 0
+
+for char in clean_text:
+
+    if char.isalpha():
+        if char in letter_count:
+            letter_count[char] += 1
+        else:
+            letter_count[char] = 1
+
+
+from openpyxl import Workbook
+
+# ساخت فایل اکسل
+workbook = Workbook()
+
+# انتخاب صفحه فعال
+sheet = workbook.active
+
+# نام صفحه
+sheet.title = "شمارش حروف حمد"
+
+# عنوان ستون‌ها
+sheet["A1"] = "حرف"
+sheet["B1"] = "تعداد تکرار"
+sheet["C1"] = "درصد فراوانی"
+
+# محاسبه مجموع حروف
+total = sum(letter_count.values())
+
+# شروع از ردیف دوم
+row = 2
+
+# نوشتن اطلاعات در اکسل
+for letter in arabic_alphabet:
+    count = letter_count[letter]
+    percentage = (count / total) * 100
+    sheet.cell(row=row, column=1, value=letter)
+    sheet.cell(row=row, column=2, value=count)
+    sheet.cell(row=row, column=3, value=percentage)
+
+    row += 1
+
+# ثبت مجموع
+sheet.cell(row=row, column=1, value="مجموع")
+sheet.cell(row=row, column=2, value=total)
+sheet.cell(row=row, column=3, value=100)
+
+# ذخیره فایل
+workbook.save("Fatiha_Statistics.xlsx")
+
+print("فایل آماری ساخته شد.")
+
 
 html = """
 <html lang="fa" dir="rtl">
@@ -70,16 +128,5 @@ with open("Fatiha_Result.html", "w", encoding="utf-8") as file:
 
 print("فایل HTML ساخته شد.")  
 
-total = sum(letter_count.values())
-
-print("مجموع حروف:", total)
-print("تعداد حروف متمایز:", len(letter_count))
-
-for letter, count in letter_count.items() :
-    print(letter,count)
-
-with open("result.txt", "w", encoding="utf-8") as file:
-    for letter, count in letter_count.items():
-        file.write(f"{letter} : {count}\n")
 
     

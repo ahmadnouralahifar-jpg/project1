@@ -9,6 +9,15 @@ text = """
 غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ
 """
 
+
+arabic_alphabet = [
+    "ا", "ب", "ت", "ث", "ج", "ح", "خ",
+    "د", "ذ", "ر", "ز", "س", "ش", "ص",
+    "ض", "ط", "ظ", "ع", "غ", "ف", "ق",
+    "ك", "ل", "م", "ن", "ه", "و", "ي"
+]
+
+
 # حذف حرکات
 harakat = [
     "َ", "ِ", "ُ", "ّ",
@@ -27,16 +36,17 @@ clean_text = clean_text.replace("إ", "ا")
 clean_text = clean_text.replace("آ", "ا")
 clean_text = clean_text.replace("ٱ", "ا")
 
+
 # شمارش حروف
-letter_count = {}
+letter_count={}
+for letter in arabic_alphabet :
+    letter_count[letter] = 0
 
 for char in clean_text:
 
     if char.isalpha():
-
         if char in letter_count:
             letter_count[char] += 1
-
         else:
             letter_count[char] = 1
 
@@ -64,12 +74,9 @@ total = sum(letter_count.values())
 row = 2
 
 # نوشتن اطلاعات در اکسل
-for letter in sorted(letter_count):
-
+for letter in arabic_alphabet:
     count = letter_count[letter]
-
     percentage = (count / total) * 100
-
     sheet.cell(row=row, column=1, value=letter)
     sheet.cell(row=row, column=2, value=count)
     sheet.cell(row=row, column=3, value=percentage)
@@ -87,6 +94,6 @@ workbook.save("Fatiha_Statistics.xlsx")
 print("فایل آماری ساخته شد.")
 
 # نمایش نتایج
-for letter in sorted(letter_count):
+for letter in arabic_alphabet:
     print(letter, letter_count[letter])
     
